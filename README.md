@@ -7,7 +7,7 @@ OpenHire is a web-based interview management system built with React, Vite, and 
 - Create, edit, and delete interviews
 - Manage interview questions with difficulty levels
 - Manage applicants for each interview
-- Generate interview questions using OpenAI
+- Generate interview questions using OpenRouter
 - Share interview links with candidates
 - Record and store candidate answers
 - Optional offline speech-to-text support using `@xenova/transformers`
@@ -25,7 +25,7 @@ OpenHire is a web-based interview management system built with React, Vite, and 
 - Supabase
 
 ### AI Features
-- OpenAI API
+- OpenRouter LLM API
 - `@xenova/transformers` for offline speech recognition
 
 ## Project Structure
@@ -55,7 +55,7 @@ src/
 - Node.js 18 or newer
 - npm
 - A Supabase project
-- An OpenAI API key (optional)
+- An OpenRouter API key (optional)
 
 ## Quick Start (Local)
 
@@ -72,7 +72,7 @@ Create a `.env` file in the project root and add:
 VITE_SUPABASE_URL=your_supabase_url
 VITE_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 
-VITE_OPENAI_API_KEY=your_openai_api_key
+VITE_OPENROUTER_API_KEY=your_OpenRouter_api_key
 
 VITE_ASR_MODEL=Xenova/whisper-base.en
 VITE_DISABLE_ASR=0
@@ -138,15 +138,15 @@ npm run preview   # Preview production build locally
 
 ## AI Question Generation
 
-The application uses the OpenAI Chat Completions API to generate interview questions.
+The application uses the OpenRouter Chat Completions API to generate interview questions.
 
 To use this feature, provide a valid API key in the `.env` file:
 
 ```env
-VITE_OPENAI_API_KEY=your_openai_api_key
+VITE_OPENROUTER_API_KEY=your_OpenRouter_api_key
 ```
 
-If you want to run the application without OpenAI access, enable mock mode:
+If you want to run the application without OpenRouter access, enable mock mode:
 
 ```env
 VITE_MOCK_AI=1
