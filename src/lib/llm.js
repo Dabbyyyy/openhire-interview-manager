@@ -1,15 +1,9 @@
 // src/lib/llm.js
 
-const env = (typeof import.meta !== 'undefined' && import.meta.env) || {};
-
 // --- Config ---------------------------------------------------------------
 
-const API_KEY = env.VITE_OPENROUTER_API_KEY || '';
-const API_URL = 'https://openrouter.ai/api/v1';
-const MODEL = 'openrouter/free';
-
-// Enable mock if user asked OR in demo OR when no key is provided.
-const MOCK = String(env.VITE_MOCK_AI) === '1' || String(env.VITE_DEMO) === '1' || !API_KEY;
+const MOCK =
+  import.meta.env?.VITE_MOCK_AI === '1' || import.meta.env?.VITE_DEMO === '1';
 
 // --- Constants (avoid magic strings) ---------------------------------------
 
@@ -63,41 +57,27 @@ export async function generateQuestions({
     return normalizeQuestions(makeMockQuestions({ role, description, plan }), count);
   }
 
-  const systemPrompt = buildSystemPrompt();
-  const userPrompt = buildUserPrompt({ role, description, plan, difficultyMix });
-
-  const res = await fetch(`${API_URL}/chat/completions`, {
+  const res = await fetch('/api/generate-questions', {
     method: 'POST',
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${API_KEY}`,
-      "HTTP-Referer": window.location.origin,
-      "X-Title": "OpenHire Interview Manager",
-},
-    body: JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      temperature: difficultyMix ? 0.85 : 0.75,
-    }),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ role, description, num: count, difficulty, difficultyMix }),
   });
 
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(`OpenRouter request failed (${res.status}): ${text || res.statusText}`);
-  }
+  if (!res.ok) throw new Error(`Question generation failed (${res.status})`);
 
-  const data = await res.json();
-  const content = data?.choices?.[0]?.message?.content?.trim();
-
-  if (!content) {
-    throw new Error('OpenRouter response did not contain any content to parse.');
-  }
+  const { content } = await res.json();
+  if (!content) throw new Error('The AI returned an empty answer.');
 
   const rawQuestions = parseQuestionsJson(content);
   return normalizeQuestions(rawQuestions, count);
+}
+
+export function buildMessages({ role, description, num, difficulty, difficultyMix }) {
+  const plan = buildDifficultyPlan(clampCount(num), difficulty, difficultyMix);
+  return [
+    { role: 'system', content: buildSystemPrompt() },
+    { role: 'user', content: buildUserPrompt({ role, description, plan, difficultyMix }) },
+  ];
 }
 
 // --- Prompt engineering -----------------------------------------------
